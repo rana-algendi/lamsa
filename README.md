@@ -1,59 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lamsa
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A multi-vendor gift marketplace built with Laravel. Independent sellers list gifts and handmade products, customers shop from many sellers and check out once, and an admin manages the platform.
 
-## About Laravel
+> **Status: in development.** The database layer is complete. The REST API is the next milestone. See the [Roadmap](#roadmap).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Roles
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Role | What they can do |
+|------|------------------|
+| **Customer** | Browse and filter products, manage a cart, check out, pay, track orders, review purchased products |
+| **Vendor** | Register a store (admin approval required), manage products and stock, fulfil their part of an order, view earnings |
+| **Admin** | Approve and suspend vendors, manage categories and tags, oversee orders and payments, set commissions and platform settings |
 
-## Learning Laravel
+Each account has exactly one role.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Key design decisions
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Multi-vendor orders.** One order can contain items from several vendors. A `vendor_orders` table tracks shipping status per vendor, and the overall order status is derived from them.
+- **Price snapshot.** `order_items` stores the price and commission at purchase time, so later price changes never affect past orders.
+- **Stock safety.** Stock is re-checked at checkout, and products are reserved for a limited time while payment is pending.
+- **Soft deletes for products.** Products with order history are hidden, never removed.
+- **Payments.** Gateway responses are stored as JSON. No card data is stored on the platform.
+- **Roles and permissions** use [spatie/laravel-permission](https://github.com/spatie/laravel-permission).
 
-## Laravel Sponsors
+## Tech stack
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP and Laravel
+- MySQL
+- Laravel Sanctum (API authentication, planned)
+- Spatie Laravel Permission
+- Pest (testing)
 
-### Premium Partners
+## Database
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+17 application tables:
 
-## Contributing
+`users`, `vendors`, `categories`, `tags`, `product_tag`, `products`, `product_images`, `carts`, `cart_items`, `addresses`, `orders`, `vendor_orders`, `order_items`, `payments`, `reviews`, `payouts`, `settings`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Plus the role and permission tables from Spatie and Laravel's default tables (sessions, jobs, cache).
 
-## Code of Conduct
+## Getting started
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Requirements: PHP 8.2 or higher, Composer, MySQL.
 
-## Security Vulnerabilities
+```bash
+git clone https://github.com/rana-algendi/lamsa.git
+cd lamsa
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Create a MySQL database named `lamsa`, then edit `.env`:
 
-## License
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=lamsa
+DB_USERNAME=root
+DB_PASSWORD=
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=choose-a-strong-password
+```
+
+Build the schema and seed the initial data:
+
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+
+The seeders create:
+
+- the three roles (`admin`, `vendor`, `customer`)
+- the admin account from `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+- default platform settings (reservation time, delivery estimate, commission rate, currency)
+
+## Roadmap
+
+- [x] Requirements and user stories for customer, vendor and admin
+- [x] Database design (ERD)
+- [x] Migrations and Eloquent models with relationships
+- [x] Seeders for roles, admin account and settings
+- [ ] Authentication API (register, login, logout) with Sanctum
+- [ ] Vendor registration and admin approval
+- [ ] Products, categories and image upload API
+- [ ] Cart and checkout
+- [ ] Payment gateway integration with webhooks
+- [ ] Vendor order fulfilment and earnings
+- [ ] Admin panel
+- [ ] Automated tests with Pest
+- [ ] Docker and CI
+
+## Author
+
+**Rana Algendi**
+[GitHub](https://github.com/rana-algendi)
