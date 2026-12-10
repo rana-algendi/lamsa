@@ -2,7 +2,7 @@
 
 A multi-vendor gift marketplace built with Laravel. Independent sellers list gifts and handmade products, customers shop from many sellers and check out once, and an admin manages the platform.
 
-> **Status: in development.** The database layer is complete. The REST API is the next milestone. See the [Roadmap](#roadmap).
+> **Status: in development.** The database layer and the authentication API are complete. Vendor registration is the next milestone. See the [Roadmap](#roadmap).
 
 ---
 
@@ -29,7 +29,7 @@ Each account has exactly one role.
 
 - PHP and Laravel
 - MySQL
-- Laravel Sanctum (API authentication, planned)
+- Laravel Sanctum (API token authentication)
 - Spatie Laravel Permission
 - Pest (testing)
 
@@ -86,7 +86,7 @@ The seeders create:
 - [x] Database design (ERD)
 - [x] Migrations and Eloquent models with relationships
 - [x] Seeders for roles, admin account and settings
-- [ ] Authentication API (register, login, logout) with Sanctum
+- [x] Authentication API (register, login, logout) with Sanctum
 - [ ] Vendor registration and admin approval
 - [ ] Products, categories and image upload API
 - [ ] Cart and checkout
